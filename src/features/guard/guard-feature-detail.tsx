@@ -7,6 +7,7 @@ import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 
 import { fetchChecks, type SignalState } from './data-access/guard-proxy'
 import { GuardUiAttribution } from './ui/guard-ui-attribution'
+import { GuardUiSell } from './ui/guard-ui-sell'
 import { liveRisks } from './ui/guard-ui-token-card'
 
 function pct(n: number) {
@@ -58,6 +59,7 @@ export function GuardFeatureDetail({ mint }: { mint: string }) {
               ) : null}
             </Card.Body>
           </Card>
+          <GuardUiSell mint={mint} />
           {Object.entries(t.signals ?? {}).map(([name, s]) => (
             <Card className="w-full p-4" key={name}>
               <Card.Body className="gap-2">
