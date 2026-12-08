@@ -84,11 +84,7 @@ jobs:
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: |
-            npx -y solana-mobile@latest device install fakewallet
-            adb install -r apk/android/app/build/outputs/apk/release/app-release.apk
-            mkdir -p e2e/out
-            maestro test e2e/connect-and-arm.yaml --format junit --output e2e/out/report.xml || (adb exec-out screencap -p > e2e/out/failure.png; adb exec-out uiautomator dump /dev/tty > e2e/out/failure.xml; exit 1)
+          script: bash e2e/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
