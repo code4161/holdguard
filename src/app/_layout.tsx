@@ -31,6 +31,19 @@ function AppTabs() {
       }}
     >
       <Tabs.Screen
+        name="guard"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons
+              color={color as string}
+              name={focused ? 'shield-checkmark' : 'shield-checkmark-outline'}
+              size={size}
+            />
+          ),
+          title: 'Guard',
+        }}
+      />
+      <Tabs.Screen
         name="(wallet)"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
