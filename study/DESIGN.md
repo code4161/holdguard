@@ -67,6 +67,20 @@ share no worse than the baseline's on train.
   0.3; S3 has fixed values (30% drawdown, 10% bounce). S4 pairs use each part's train threshold.
 - The bootstrap resamples pools, paired across signals, 2,000 times, seed 7.
 
+## Amendment 1, 2026-12-09, after the train run and before any test read
+
+The first train run (678 pools, 424 collapsed) showed about 96% false alarms for every trailing
+stop. The cause was the scorer, not the signals: a condition that stays true on a dead token fired
+again every 4 hours after the collapse, and each of those firings counted as false. Two changes,
+applied to every signal and to the baseline alike:
+
+- A signal fires when its condition turns true (false on the previous bar, true now), still with the
+  4 hour cooldown.
+- Firings at or after the collapse bar count neither as caught nor as false: the token is already
+  dead.
+- The planted control becomes a condition that is true on every third bar, so it still fires often
+  under the new rule and must still fail the false alarm test.
+
 ## Pass rule
 
 A signal ships in the app as measured when, on test, its catch rate beats the baseline's with a

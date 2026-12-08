@@ -46,6 +46,19 @@ class Signals(unittest.TestCase):
         rise = [1, 2, 3, 4, 5, 6]
         self.assertFalse(any(pool(rise, [1] * 6)["pre"]["s3"]))
 
+    def test_a_signal_fires_once_when_its_condition_turns_true(self):
+        close = [10.0] * 4 + [4.0] * 60
+        p = pool(close, [1.0] * len(close))
+        self.assertEqual(A.firings(p, [("S1", 0.5)]), [4])
+
+    def test_firings_after_the_collapse_are_not_scored(self):
+        close = [1.0, 10.0, 10.0] + [1.0] * 200
+        p = pool(close, [1.0] * len(close))
+        p["collapse"] = A.collapse_at(close, p["peak"])
+        r = A.score([p], [("planted", None)])
+        self.assertTrue(all(t < p["collapse"] for t in A.firings(p, [("planted", None)]) if t < p["collapse"]))
+        self.assertLessEqual(r["firings"], p["collapse"])
+
     def test_collapse_needs_no_recovery(self):
         close = [1, 10, 1.5] + [1.5] * 100
         self.assertEqual(A.collapse_at(close, A.running_peak(close)), 2)

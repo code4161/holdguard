@@ -105,7 +105,8 @@ def precompute(close, vol, peak):
 
 
 def always(close, vol, peak, t, _, pre=None):
-    return True
+    # Planted control: true on every third bar, so it fires often and must fail the false alarm test.
+    return t % 3 == 0
 
 
 CONDS = {"baseline": cond_baseline, "S1": cond_s1, "S2": cond_s2, "S3": cond_s3, "planted": always}
@@ -115,13 +116,14 @@ GRIDS = {"baseline": [None], "S1": [0.5, 0.6, 0.7, 0.75, 0.8, 0.85], "S2": [0.05
 def firings(pool, sig):
     """sig is a list of (name, param); the signal fires when every part holds, then cools down."""
     close, vol, peak = pool["close"], pool["vol"], pool["peak"]
-    out, until = [], -1
+    out, until, prev = [], -1, False
     for t in range(len(close)):
-        if t <= until:
-            continue
-        if all(CONDS[n](close, vol, peak, t, p, pool["pre"]) for n, p in sig):
+        now = all(CONDS[n](close, vol, peak, t, p, pool["pre"]) for n, p in sig)
+        # Amendment 1: an alert is the moment the condition turns true, not every bar it stays true.
+        if now and not prev and t > until:
             out.append(t)
             until = t + COOLDOWN
+        prev = now
     return out
 
 
@@ -129,8 +131,9 @@ def score(pools, sig):
     caught, leads, kept, fire_n, false_n, surv_false = 0, [], [], 0, 0, []
     per_pool = []
     for pool in pools:
-        f = firings(pool, sig)
         c = pool["collapse"]
+        # Amendment 1: a firing at or after the collapse is about a dead token and is not scored.
+        f = [t for t in firings(pool, sig) if c is None or t < c]
         fire_n += len(f)
         false_here = [t for t in f if c is None or not (t < c <= t + SCORE_WINDOW)]
         false_n += len(false_here)
