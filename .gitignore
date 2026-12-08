@@ -48,3 +48,4 @@ app-example
 
 # Coingecko responses are not redistributed; the study publishes code and aggregates only.
 study/data/
+__pycache__/
