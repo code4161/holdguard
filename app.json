@@ -8,7 +8,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
-      "package": "com.anonymous.holdguard",
+      "package": "io.github.code4161.holdguard",
       "predictiveBackGestureEnabled": false
     },
     "experiments": {
