@@ -23,7 +23,7 @@ NOW = 1796000000
 def fake_upstream(path, **params):
     if path.endswith("/info"):
         return {"data": {"attributes": {"name": "Test", "symbol": "TST", "gt_score": 40.0,
-                                        "mint_authority": "Auth111", "freeze_authority": None,
+                                        "mint_authority": "Auth111", "freeze_authority": "no",
                                         "is_honeypot": False, "holders": {"count": 9}}}}
     if path.endswith("/pools"):
         return {"data": [{"attributes": {"address": "PoolA", "name": "TST / SOL", "base_token_price_usd": "0.5",
@@ -73,7 +73,8 @@ class Proxy(unittest.TestCase):
         self.assertEqual(code, 200)
         t = body["tokens"][0]
         self.assertEqual(t["pool"]["address"], "PoolB")
-        self.assertEqual(t["live"]["mint_authority"], "Auth111")
+        self.assertTrue(t["live"]["mint_authority_active"])
+        self.assertFalse(t["live"]["freeze_authority_active"], "the string 'no' means revoked")
         self.assertTrue(t["signals"]["S1"]["firing"])
         self.assertAlmostEqual(t["drawdown_from_peak"], 0.9)
         self.assertEqual(body["attribution"]["text"], "Powered by Coingecko API")

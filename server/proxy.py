@@ -71,12 +71,19 @@ def records():
         return {}
 
 
+def authority_active(v):
+    # Coingecko reports a revoked authority as the string "no"; measured 2026-12-09 on BONK and WIF.
+    return v not in (None, "", "no", False)
+
+
 def check_token(mint):
     info = upstream(f"/onchain/networks/solana/tokens/{mint}/info")["data"]["attributes"]
     pools = upstream(f"/onchain/networks/solana/tokens/{mint}/pools", page=1).get("data") or []
     out = {"mint": mint, "name": info.get("name"), "symbol": info.get("symbol"),
-           "live": {"gt_score": info.get("gt_score"), "mint_authority": info.get("mint_authority"),
-                    "freeze_authority": info.get("freeze_authority"), "is_honeypot": info.get("is_honeypot"),
+           "live": {"gt_score": info.get("gt_score"),
+                    "mint_authority_active": authority_active(info.get("mint_authority")),
+                    "freeze_authority_active": authority_active(info.get("freeze_authority")),
+                    "is_honeypot": info.get("is_honeypot") in (True, "yes"),
                     "holders": (info.get("holders") or {}).get("count"),
                     "top_holders_pct": (info.get("holders") or {}).get("distribution_percentage")},
            "pool": None, "signals": {}}
