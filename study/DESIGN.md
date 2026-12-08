@@ -81,6 +81,13 @@ applied to every signal and to the baseline alike:
 - The planted control becomes a condition that is true on every third bar, so it still fires often
   under the new rule and must still fail the false alarm test.
 
+## Thresholds chosen on train, 2026-12-09
+
+Train: 678 pools, 424 collapsed (study/thresholds.json). Baseline: catch 33.5%, false share 58.3%.
+Qualified (false share no worse than the baseline's): S1 at 0.5 of peak (catch 32.8%, false 57.2%)
+and S3 (catch 17.0%, false 57.0%). S2 did not qualify at any threshold (false share 90% or more).
+Tested once on the test half: baseline, S1 at 0.5, S3, and S1 with S3.
+
 ## Pass rule
 
 A signal ships in the app as measured when, on test, its catch rate beats the baseline's with a

@@ -1,0 +1,166 @@
+{
+  "pools": 678,
+  "baseline": {
+    "collapsed": 424,
+    "survivors": 254,
+    "catch_rate": 0.33490566037735847,
+    "median_lead_min": 435.0,
+    "median_kept_x": 3.0809086003622737,
+    "false_share": 0.5827886710239651,
+    "false_per_survivor": 0.905511811023622,
+    "firings": 918
+  },
+  "planted_always_on": {
+    "collapsed": 424,
+    "survivors": 254,
+    "catch_rate": 0.8608490566037735,
+    "median_lead_min": 225.0,
+    "median_kept_x": 5.353936461776097,
+    "false_share": 0.8967901656137954,
+    "false_per_survivor": 34.925196850393704,
+    "firings": 11714
+  },
+  "grid": {
+    "S1=0.5": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.3278301886792453,
+      "median_lead_min": 435.0,
+      "median_kept_x": 2.5710667308736723,
+      "false_share": 0.5720108695652174,
+      "false_per_survivor": 0.8110236220472441,
+      "firings": 736
+    },
+    "S1=0.6": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.42452830188679247,
+      "median_lead_min": 300.0,
+      "median_kept_x": 2.9812224488391736,
+      "false_share": 0.6342364532019704,
+      "false_per_survivor": 1.0748031496062993,
+      "firings": 812
+    },
+    "S1=0.7": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.4528301886792453,
+      "median_lead_min": 285.0,
+      "median_kept_x": 3.3832645342538568,
+      "false_share": 0.6537059538274606,
+      "false_per_survivor": 1.18503937007874,
+      "firings": 823
+    },
+    "S1=0.75": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.455188679245283,
+      "median_lead_min": 285.0,
+      "median_kept_x": 3.575450161620191,
+      "false_share": 0.6618357487922706,
+      "false_per_survivor": 1.2755905511811023,
+      "firings": 828
+    },
+    "S1=0.8": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.4693396226415094,
+      "median_lead_min": 285.0,
+      "median_kept_x": 3.726443776318031,
+      "false_share": 0.66548463356974,
+      "false_per_survivor": 1.3976377952755905,
+      "firings": 846
+    },
+    "S1=0.85": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.47877358490566035,
+      "median_lead_min": 285.0,
+      "median_kept_x": 3.8009067456643115,
+      "false_share": 0.6752808988764045,
+      "false_per_survivor": 1.5708661417322836,
+      "firings": 890
+    },
+    "S2=0.05": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.05188679245283019,
+      "median_lead_min": 1087.5,
+      "median_kept_x": 2.6504117054361274,
+      "false_share": 0.935064935064935,
+      "false_per_survivor": 6.8700787401574805,
+      "firings": 2079
+    },
+    "S2=0.1": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.08254716981132075,
+      "median_lead_min": 990.0,
+      "median_kept_x": 2.7904277879390786,
+      "false_share": 0.9175068744271311,
+      "false_per_survivor": 6.913385826771654,
+      "firings": 2182
+    },
+    "S2=0.2": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.14622641509433962,
+      "median_lead_min": 930.0,
+      "median_kept_x": 2.8627782992671174,
+      "false_share": 0.902534965034965,
+      "false_per_survivor": 6.94488188976378,
+      "firings": 2288
+    },
+    "S2=0.3": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.1650943396226415,
+      "median_lead_min": 885.0,
+      "median_kept_x": 3.2449347473604275,
+      "false_share": 0.9032541776605101,
+      "false_per_survivor": 6.929133858267717,
+      "firings": 2274
+    },
+    "S3=None": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.16981132075471697,
+      "median_lead_min": 442.5,
+      "median_kept_x": 2.880239714464095,
+      "false_share": 0.5702875399361023,
+      "false_per_survivor": 0.6141732283464567,
+      "firings": 626
+    },
+    "S1+S3": {
+      "collapsed": 424,
+      "survivors": 254,
+      "catch_rate": 0.10377358490566038,
+      "median_lead_min": 502.5,
+      "median_kept_x": 2.4488562220972403,
+      "false_share": 0.5070140280561122,
+      "false_per_survivor": 0.3858267716535433,
+      "firings": 499
+    }
+  },
+  "chosen": {
+    "S1": 0.5,
+    "S3": null
+  },
+  "pairs": {
+    "S1+S3": [
+      [
+        "S1",
+        0.5
+      ],
+      [
+        "S3",
+        null
+      ]
+    ]
+  },
+  "freeze": {
+    "frozen_at": 1796752677,
+    "days": "30-30",
+    "pages": 1
+  }
+}

@@ -193,12 +193,14 @@ def train():
             table[f"{name}={p}"] = public(r)
             if r["false_share"] <= base["false_share"] and (best is None or r["catch_rate"] > best[1]["catch_rate"]):
                 best = (p, r)
-        chosen[name] = best[0] if best else None
+        # Only a signal that qualified is recorded; S3 qualifies with param None, so presence is the test.
+        if best:
+            chosen[name] = best[0]
     pairs = {}
     for a, b in (("S1", "S2"), ("S1", "S3"), ("S2", "S3")):
-        pa, pb = chosen.get(a), chosen.get(b)
-        if (a != "S3" and pa is None) or (b != "S3" and pb is None):
+        if a not in chosen or b not in chosen:
             continue
+        pa, pb = chosen[a], chosen[b]
         pairs[f"{a}+{b}"] = [[a, pa], [b, pb]]
         table[f"{a}+{b}"] = public(score(pools, [(a, pa), (b, pb)]))
     planted = public(score(pools, [("planted", None)]))
@@ -216,8 +218,7 @@ def test():
     sample, pools = load("test")
     sigs = {"baseline": [("baseline", None)]}
     for name, p in th["chosen"].items():
-        if p is not None or name == "S3":
-            sigs[name] = [(name, p)]
+        sigs[name] = [(name, p)]
     for k, v in th["pairs"].items():
         sigs[k] = [tuple(x) for x in v]
     res = {k: score(pools, s) for k, s in sigs.items()}
