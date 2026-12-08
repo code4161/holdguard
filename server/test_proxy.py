@@ -33,7 +33,7 @@ def fake_upstream(path, **params):
     if "/ohlcv/" in path:
         assert "PoolB" in path, "the proxy must read the deepest pool"
         # A pump to 10 then a slide to 1: newest first, as Coingecko returns them.
-        rows = [[NOW - i * 900, 1, 1, 1, 10.0 if i > 40 else 1.0, 100.0] for i in range(80)]
+        rows = [[NOW - i * 900, 1, 1, 1, 10.0 if i > 10 else 1.0, 100.0] for i in range(80)]
         return {"data": {"attributes": {"ohlcv_list": rows}}}
     raise AssertionError(path)
 
@@ -77,6 +77,24 @@ class Proxy(unittest.TestCase):
         self.assertTrue(t["signals"]["S1"]["firing"])
         self.assertAlmostEqual(t["drawdown_from_peak"], 0.9)
         self.assertEqual(body["attribution"]["text"], "Powered by Coingecko API")
+
+    def test_an_old_alert_is_not_reported_as_firing_now(self):
+        global fake_upstream
+        saved = P.upstream
+
+        def old_drop(path, **params):
+            if "/ohlcv/" in path:
+                rows = [[NOW - i * 900, 1, 1, 1, 10.0 if i > 40 else 1.0, 100.0] for i in range(80)]
+                return {"data": {"attributes": {"ohlcv_list": rows}}}
+            return saved(path, **params)
+        P.upstream = old_drop
+        try:
+            code, body = self.get(f"/v1/check?mints={MINT}")
+        finally:
+            P.upstream = saved
+        s1 = body["tokens"][0]["signals"]["S1"]
+        self.assertFalse(s1["firing"])
+        self.assertEqual(s1["fired_minutes_ago"], 40 * 15)
 
     def test_rejects_anything_but_base58_mints(self):
         self.assertEqual(self.get("/v1/check?mints=../../etc")[0], 400)

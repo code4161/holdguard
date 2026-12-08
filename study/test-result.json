@@ -1,0 +1,65 @@
+{
+  "pools": 697,
+  "signals": {
+    "baseline": {
+      "collapsed": 414,
+      "survivors": 283,
+      "catch_rate": 0.3285024154589372,
+      "median_lead_min": 495.0,
+      "median_kept_x": 3.084751605247966,
+      "false_share": 0.6210621062106211,
+      "false_per_survivor": 1.176678445229682,
+      "firings": 1111,
+      "catch_minus_baseline_ci95": [
+        0.0,
+        0.0
+      ],
+      "passes": false
+    },
+    "S1": {
+      "collapsed": 414,
+      "survivors": 283,
+      "catch_rate": 0.3647342995169082,
+      "median_lead_min": 495.0,
+      "median_kept_x": 2.4638017400329333,
+      "false_share": 0.6269368295589988,
+      "false_per_survivor": 0.9752650176678446,
+      "firings": 839,
+      "catch_minus_baseline_ci95": [
+        -0.00724637681159418,
+        0.07971014492753625
+      ],
+      "passes": false
+    },
+    "S3": {
+      "collapsed": 414,
+      "survivors": 283,
+      "catch_rate": 0.1859903381642512,
+      "median_lead_min": 735.0,
+      "median_kept_x": 2.6306857661757204,
+      "false_share": 0.5633001422475107,
+      "false_per_survivor": 0.696113074204947,
+      "firings": 703,
+      "catch_minus_baseline_ci95": [
+        -0.18357487922705312,
+        -0.10386473429951693
+      ],
+      "passes": false
+    },
+    "S1+S3": {
+      "collapsed": 414,
+      "survivors": 283,
+      "catch_rate": 0.13043478260869565,
+      "median_lead_min": 517.5,
+      "median_kept_x": 2.3663071768588706,
+      "false_share": 0.4982078853046595,
+      "false_per_survivor": 0.45229681978798586,
+      "firings": 558,
+      "catch_minus_baseline_ci95": [
+        -0.24154589371980678,
+        -0.15942028985507248
+      ],
+      "passes": false
+    }
+  }
+}

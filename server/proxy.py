@@ -98,8 +98,11 @@ def check_token(mint):
     rec = records()
     for name, sig in rec.get("signals", {}).items():
         parts = [tuple(x) for x in sig["parts"]]
-        firing = all(A.CONDS[n](close, vol, peak, t, p, pool["pre"]) for n, p in parts)
-        out["signals"][name] = {"firing": firing, "label": sig.get("label"), "record": sig.get("record")}
+        # Same rule the study scored: an alert fired when its condition turned true, within the cooldown.
+        fired = A.firings(pool, parts)
+        firing = bool(fired) and fired[-1] >= t - A.COOLDOWN
+        out["signals"][name] = {"firing": firing, "label": sig.get("label"), "record": sig.get("record"),
+                                "fired_minutes_ago": (t - fired[-1]) * 15 if fired else None}
     out["drawdown_from_peak"] = 1 - close[t] / peak[t] if peak[t] else None
     return out
 

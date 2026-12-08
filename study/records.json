@@ -1,0 +1,63 @@
+{
+  "source": "study/test-result.json, held-out pools",
+  "pools": 697,
+  "signals": {
+    "baseline": {
+      "label": "Fell 20% within an hour",
+      "parts": [
+        [
+          "baseline",
+          null
+        ]
+      ],
+      "record": {
+        "catch_rate": 0.3285024154589372,
+        "median_lead_min": 495.0,
+        "median_kept_x": 3.084751605247966,
+        "false_share": 0.6210621062106211,
+        "false_per_survivor": 1.176678445229682,
+        "collapsed": 414,
+        "survivors": 283,
+        "passes": false
+      }
+    },
+    "S1": {
+      "label": "Half its 10-day peak lost",
+      "parts": [
+        [
+          "S1",
+          0.5
+        ]
+      ],
+      "record": {
+        "catch_rate": 0.3647342995169082,
+        "median_lead_min": 495.0,
+        "median_kept_x": 2.4638017400329333,
+        "false_share": 0.6269368295589988,
+        "false_per_survivor": 0.9752650176678446,
+        "collapsed": 414,
+        "survivors": 283,
+        "passes": false
+      }
+    },
+    "S3": {
+      "label": "Failed bounce after a 30% drop",
+      "parts": [
+        [
+          "S3",
+          null
+        ]
+      ],
+      "record": {
+        "catch_rate": 0.1859903381642512,
+        "median_lead_min": 735.0,
+        "median_kept_x": 2.6306857661757204,
+        "false_share": 0.5633001422475107,
+        "false_per_survivor": 0.696113074204947,
+        "collapsed": 414,
+        "survivors": 283,
+        "passes": false
+      }
+    }
+  }
+}

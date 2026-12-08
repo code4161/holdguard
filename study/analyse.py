@@ -240,5 +240,31 @@ def test():
     print(json.dumps(out, indent=2))
 
 
+LABELS = {
+    "baseline": ("Fell 20% within an hour", [["baseline", None]]),
+    "S1": ("Half its 10-day peak lost", None),
+    "S3": ("Failed bounce after a 30% drop", None),
+}
+
+
+def records():
+    """The app's alert records: held-out test figures only, never train."""
+    th = json.loads((HERE / "thresholds.json").read_text())
+    tr = json.loads((HERE / "test-result.json").read_text())
+    out = {"source": "study/test-result.json, held-out pools", "pools": tr["pools"], "signals": {}}
+    for name, (label, parts) in LABELS.items():
+        if name not in tr["signals"]:
+            continue
+        r = tr["signals"][name]
+        out["signals"][name] = {
+            "label": label,
+            "parts": parts or [[name, th["chosen"][name]]],
+            "record": {k: r[k] for k in ("catch_rate", "median_lead_min", "median_kept_x", "false_share",
+                                         "false_per_survivor", "collapsed", "survivors", "passes")},
+        }
+    (HERE / "records.json").write_text(json.dumps(out, indent=2))
+    print(json.dumps(out, indent=2))
+
+
 if __name__ == "__main__":
-    {"train": train, "test": test}[sys.argv[1]]()
+    {"train": train, "test": test, "records": records}[sys.argv[1]]()
