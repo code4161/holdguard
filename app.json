@@ -43,7 +43,16 @@
       "expo-status-bar",
       "expo-font",
       "expo-background-task",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false
+          }
+        }
+      ]
     ],
     "scheme": "holdguard",
     "slug": "holdguard",
