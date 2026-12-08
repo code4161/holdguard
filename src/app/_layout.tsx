@@ -5,6 +5,9 @@ import { Tabs } from 'expo-router/js-tabs'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
+// Holdguard opens on the Guard tab; the template's wallet screens stay one tap away.
+export const unstable_settings = { initialRouteName: 'guard' }
+
 export default function Layout() {
   return (
     <AppProviders>
