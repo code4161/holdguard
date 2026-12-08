@@ -45,3 +45,6 @@ app-example
 # Expo prebuild output (generated in CI)
 /android
 /ios
+
+# Coingecko responses are not redistributed; the study publishes code and aggregates only.
+study/data/

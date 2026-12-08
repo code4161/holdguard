@@ -1,0 +1,111 @@
+"""Proxy tests against a fake Coingecko: no network, no key."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+os.environ.setdefault("CG_KEY", "test-not-a-key")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import proxy as P  # noqa: E402
+
+REAL_UPSTREAM = P.upstream
+
+MINT = "So11111111111111111111111111111111111111112"
+NOW = 1796000000
+
+
+def fake_upstream(path, **params):
+    if path.endswith("/info"):
+        return {"data": {"attributes": {"name": "Test", "symbol": "TST", "gt_score": 40.0,
+                                        "mint_authority": "Auth111", "freeze_authority": None,
+                                        "is_honeypot": False, "holders": {"count": 9}}}}
+    if path.endswith("/pools"):
+        return {"data": [{"attributes": {"address": "PoolA", "name": "TST / SOL", "base_token_price_usd": "0.5",
+                                         "reserve_in_usd": "100", "volume_usd": {"h24": "50"}}},
+                         {"attributes": {"address": "PoolB", "name": "TST / USDC", "base_token_price_usd": "0.5",
+                                         "reserve_in_usd": "900", "volume_usd": {"h24": "70"}}}]}
+    if "/ohlcv/" in path:
+        assert "PoolB" in path, "the proxy must read the deepest pool"
+        # A pump to 10 then a slide to 1: newest first, as Coingecko returns them.
+        rows = [[NOW - i * 900, 1, 1, 1, 10.0 if i > 40 else 1.0, 100.0] for i in range(80)]
+        return {"data": {"attributes": {"ohlcv_list": rows}}}
+    raise AssertionError(path)
+
+
+class Proxy(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        P.upstream = fake_upstream
+        cls.tmp = tempfile.TemporaryDirectory()
+        P.RECORDS = Path(cls.tmp.name) / "records.json"
+        P.RECORDS.write_text(json.dumps({"signals": {
+            "S1": {"parts": [["S1", 0.5]], "label": "Fell 50% from peak",
+                   "record": {"catch_rate": 0.4, "median_lead_min": 30, "median_kept_x": 2.0, "false_share": 0.3,
+                              "collapsed": 100, "survivors": 50, "passes": True}}}}))
+        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), P.Handler)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        P._hits.clear()
+        P._cache.clear()
+
+    def get(self, path):
+        try:
+            with urllib.request.urlopen(self.base + path) as r:
+                return r.status, json.load(r)
+        except urllib.error.HTTPError as e:
+            return e.code, json.load(e)
+
+    def test_check_returns_live_values_signals_and_attribution(self):
+        code, body = self.get(f"/v1/check?mints={MINT}")
+        self.assertEqual(code, 200)
+        t = body["tokens"][0]
+        self.assertEqual(t["pool"]["address"], "PoolB")
+        self.assertEqual(t["live"]["mint_authority"], "Auth111")
+        self.assertTrue(t["signals"]["S1"]["firing"])
+        self.assertAlmostEqual(t["drawdown_from_peak"], 0.9)
+        self.assertEqual(body["attribution"]["text"], "Powered by Coingecko API")
+
+    def test_rejects_anything_but_base58_mints(self):
+        self.assertEqual(self.get("/v1/check?mints=../../etc")[0], 400)
+        self.assertEqual(self.get("/v1/check?mints=")[0], 400)
+
+    def test_unknown_paths_are_not_forwarded(self):
+        self.assertEqual(self.get("/api/v3/key")[0], 404)
+
+    def test_rate_limit_per_phone(self):
+        codes = [self.get("/v1/records")[0] for _ in range(P.PER_IP_PER_MIN + 1)]
+        self.assertEqual(codes[-1], 429)
+
+    def test_monthly_ceiling_stops_upstream_calls(self):
+        # The real upstream function, with the ceiling at zero, must refuse before any network call.
+        real, P.upstream = P.upstream, REAL_UPSTREAM
+        try:
+            P.MONTHLY_CEILING, saved = 0, P.MONTHLY_CEILING
+            code, body = self.get(f"/v1/check?mints={MINT}")
+        finally:
+            P.MONTHLY_CEILING = saved
+            P.upstream = real
+        self.assertEqual(code, 200)
+        self.assertIn("ceiling", body["tokens"][0]["error"])
+
+    def test_health_never_reveals_the_key(self):
+        code, body = self.get("/v1/health")
+        self.assertEqual(code, 200)
+        self.assertNotIn(os.environ["CG_KEY"], json.dumps(body))
+
+
+if __name__ == "__main__":
+    unittest.main()
