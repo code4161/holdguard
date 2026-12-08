@@ -41,7 +41,9 @@
         }
       ],
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      "expo-background-task",
+      "expo-notifications"
     ],
     "scheme": "holdguard",
     "slug": "holdguard",

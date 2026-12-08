@@ -13,8 +13,8 @@ function usd(v?: string | null) {
 
 export function liveRisks(t: TokenCheck): string[] {
   const out: string[] = []
-  if (t.live?.mint_authority) out.push('Mint authority still active')
-  if (t.live?.freeze_authority) out.push('Freeze authority active')
+  if (t.live?.mint_authority_active) out.push('Mint authority still active')
+  if (t.live?.freeze_authority_active) out.push('Freeze authority active')
   if (t.live?.is_honeypot === true) out.push('Flagged honeypot')
   return out
 }

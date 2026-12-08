@@ -1,0 +1,35 @@
+# What a judge does: install, connect with the test wallet, sign once to arm alerts.
+appId: io.github.code4161.holdguard
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Guard what you hold'
+    timeout: 60000
+- takeScreenshot: e2e/out/01-start
+- tapOn: 'Connect Wallet'
+- extendedWaitUntil:
+    visible: 'Authorize'
+    timeout: 30000
+- takeScreenshot: e2e/out/02-wallet-authorize
+- tapOn: 'Authorize'
+- extendedWaitUntil:
+    visible: 'Arm alerts'
+    timeout: 30000
+- takeScreenshot: e2e/out/03-connected
+- tapOn: 'Sign and arm'
+- extendedWaitUntil:
+    visible: 'Sign In'
+    timeout: 30000
+- takeScreenshot: e2e/out/04-wallet-sign-in
+- tapOn:
+    id: 'btn_sign_in'
+- runFlow:
+    when:
+      visible: 'Allow'
+    commands:
+      - tapOn: 'Allow'
+- extendedWaitUntil:
+    visible: 'Alerts armed'
+    timeout: 30000
+- takeScreenshot: e2e/out/05-armed

@@ -4,7 +4,8 @@ import { useRouter } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Input } from 'heroui-native/input'
-import { useState } from 'react'
+import * as Notifications from 'expo-notifications'
+import { useEffect, useState } from 'react'
 import { ActivityIndicator, Text, View } from 'react-native'
 
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -12,6 +13,7 @@ import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-bu
 
 import { useGuardChecks } from './data-access/use-guard-checks'
 import { useHoldings } from './data-access/use-holdings'
+import { GuardUiArm } from './ui/guard-ui-arm'
 import { GuardUiAttribution } from './ui/guard-ui-attribution'
 import { GuardUiTokenCard } from './ui/guard-ui-token-card'
 
@@ -24,6 +26,11 @@ export function GuardFeatureEntry() {
   const mints = (holdings.data ?? []).map((h) => h.mint)
   const checks = useGuardChecks(mints)
   const router = useRouter()
+  const tapped = Notifications.useLastNotificationResponse()
+  useEffect(() => {
+    const url = tapped?.notification.request.content.data?.url
+    if (typeof url === 'string' && url.startsWith('/guard/')) router.push(url as `/guard/${string}`)
+  }, [tapped, router])
 
   return (
     <ShellUiPage>
@@ -51,6 +58,7 @@ export function GuardFeatureEntry() {
         </Card>
       ) : (
         <View className="gap-4">
+          <GuardUiArm />
           {holdings.isLoading || checks.isLoading ? <ActivityIndicator /> : null}
           {holdings.isError ? <Text className="text-neutral-500">Could not read holdings from Solana.</Text> : null}
           {checks.isError ? <Text className="text-neutral-500">Checks unavailable: {String(checks.error)}</Text> : null}

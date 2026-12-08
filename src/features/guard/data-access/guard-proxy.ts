@@ -24,9 +24,9 @@ export interface TokenCheck {
   error?: string
   live?: {
     gt_score: number | null
-    mint_authority: string | null
-    freeze_authority: string | null
-    is_honeypot: boolean | string | null
+    mint_authority_active: boolean
+    freeze_authority_active: boolean
+    is_honeypot: boolean
     holders: number | null
     top_holders_pct: Record<string, string> | null
   }
