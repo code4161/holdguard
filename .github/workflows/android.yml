@@ -3,6 +3,10 @@ name: android
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'study/**'
+      - 'server/**'
+      - '**.md'
   workflow_dispatch:
 
 concurrency:
