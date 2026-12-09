@@ -10,7 +10,7 @@
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "package": "io.github.code4161.holdguard",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 2
+      "versionCode": 3
     },
     "experiments": {
       "reactCompiler": true,
@@ -63,6 +63,6 @@
       "favicon": "./assets/images/favicon.png",
       "output": "static"
     },
-    "version": "1.0.1"
+    "version": "1.0.2"
   }
 }

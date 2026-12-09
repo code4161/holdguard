@@ -30,6 +30,7 @@ appId: io.github.code4161.holdguard
 - extendedWaitUntil:
     visible: '.*below its peak.*'
     timeout: 90000
+- assertVisible: '.*(tokens? (has|have) an alert firing|tokens? (is|are) quiet)'
 - takeScreenshot: out/06-sample-list
 # Slow scrolls so the recording shows the list for as long as the narration describes it.
 - swipe:

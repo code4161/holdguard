@@ -53,15 +53,7 @@ function AppTabs() {
           title: 'Wallet',
         }}
       />
-      <Tabs.Screen
-        name="tools"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
-          ),
-          title: 'Tools',
-        }}
-      />
+      <Tabs.Screen name="tools" options={{ href: null }} />
       <Tabs.Screen
         name="settings"
         options={{

@@ -1,7 +1,7 @@
 # Solana dApp Store listing
 
-Text and assets for the listing at publish.solanamobile.com. Package io.github.code4161.holdguard, version 1.0.1
-(versionCode 2), APK signed with the permanent Holdguard key.
+Text and assets for the listing at publish.solanamobile.com. Package io.github.code4161.holdguard, version 1.0.2
+(versionCode 3), APK signed with the permanent Holdguard key.
 
 Signing certificate SHA-256: 39719d2b6e1c258beb896798be66a8c7a910a7169bc908034f477b854b46f1a5 (CI run 48269379494,
 commit 943b538). Every update must print this same value from apksigner verify --print-certs before it is uploaded.

@@ -6,6 +6,7 @@ import { Card } from 'heroui-native/card'
 import { Linking, Text } from 'react-native'
 
 import { executeSell, getSellOrder } from '../data-access/jupiter-sell'
+import { plainError } from '../data-access/plain-error'
 import { useHoldings } from '../data-access/use-holdings'
 
 export function GuardUiSell({ mint }: { mint: string }) {
@@ -28,7 +29,7 @@ export function GuardUiSell({ mint }: { mint: string }) {
         <Card.Title className="text-base font-bold">Sell to SOL</Card.Title>
         <Text className="text-sm text-neutral-600 dark:text-neutral-300">
           {order.isError
-            ? `No quote: ${String(order.error)}`
+            ? `No quote from Jupiter. ${plainError(order.error)}`
             : sol !== null
               ? `Sell all ${holding.uiAmount.toLocaleString()} for about ${sol.toFixed(4)} SOL (Jupiter quote).`
               : 'Getting a quote from Jupiter...'}
@@ -40,7 +41,7 @@ export function GuardUiSell({ mint }: { mint: string }) {
         >
           <Button.Label>{sell.isPending ? 'Waiting for your wallet...' : 'Sell now'}</Button.Label>
         </Button>
-        {sell.isError ? <Text className="text-sm text-neutral-500">Sell failed: {String(sell.error)}</Text> : null}
+        {sell.isError ? <Text className="text-sm text-neutral-500">Not sold. {plainError(sell.error)}</Text> : null}
         {sell.data ? (
           <Text
             className="text-sm text-blue-600 underline"

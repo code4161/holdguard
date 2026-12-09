@@ -10,6 +10,12 @@ import { GuardUiAttribution } from './ui/guard-ui-attribution'
 import { GuardUiSell } from './ui/guard-ui-sell'
 import { liveRisks } from './ui/guard-ui-token-card'
 
+function lead(minutes: number) {
+  if (minutes < 90) return `${Math.round(minutes)} minutes`
+  const h = Math.round(minutes / 60)
+  return h === 1 ? 'about an hour' : `about ${h} hours`
+}
+
 function pct(n: number) {
   return `${Math.round(n * 100)}%`
 }
@@ -21,7 +27,7 @@ function RecordLine({ name, s }: { name: string; s: SignalState }) {
     <View className="gap-1">
       <Text className="text-sm text-neutral-700 dark:text-neutral-200">
         On {r.collapsed} Solana tokens that collapsed, this alert fired in time on {pct(r.catch_rate)}
-        {r.median_lead_min !== null ? `, a median ${Math.round(r.median_lead_min)} minutes before the collapse` : ''}.
+        {r.median_lead_min !== null ? `, a median of ${lead(r.median_lead_min)} before the collapse` : ''}.
       </Text>
       <Text className="text-sm text-neutral-700 dark:text-neutral-200">
         {pct(r.false_share)} of its firings were false alarms.

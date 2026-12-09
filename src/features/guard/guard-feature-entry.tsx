@@ -11,7 +11,9 @@ import { ActivityIndicator, Text, View } from 'react-native'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
-import { fetchSample } from './data-access/guard-proxy'
+import { ensureGuardRegistered } from './data-access/guard-background'
+import { fetchSample, type TokenCheck } from './data-access/guard-proxy'
+import { plainError } from './data-access/plain-error'
 import { useGuardChecks } from './data-access/use-guard-checks'
 import { isRateLimited, useHoldings } from './data-access/use-holdings'
 import { GuardUiArm } from './ui/guard-ui-arm'
@@ -31,6 +33,11 @@ export function GuardFeatureEntry() {
   const checks = useGuardChecks(mints)
   const router = useRouter()
   const tapped = Notifications.useLastNotificationResponse()
+  useEffect(() => {
+    void ensureGuardRegistered().catch(() => undefined)
+  }, [])
+  const tokens = [...(checks.data?.tokens ?? [])].sort((a, b) => firingCount(b) - firingCount(a))
+  const alerted = tokens.filter((t) => firingCount(t) > 0).length
   useEffect(() => {
     const url = tapped?.notification.request.content.data?.url
     if (typeof url === 'string' && url.startsWith('/guard/')) router.push(url as `/guard/${string}`)
@@ -64,7 +71,7 @@ export function GuardFeatureEntry() {
                 setSampleError(null)
                 fetchSample()
                   .then(setSample)
-                  .catch((e: unknown) => setSampleError(String(e)))
+                  .catch((e: unknown) => setSampleError(plainError(e)))
               }}
               variant="secondary"
             >
@@ -101,11 +108,20 @@ export function GuardFeatureEntry() {
               </Button>
             </View>
           ) : null}
-          {checks.isError ? <Text className="text-neutral-500">Checks unavailable: {String(checks.error)}</Text> : null}
+          {checks.isError ? (
+            <Text className="text-neutral-500">Checks unavailable. {plainError(checks.error)}</Text>
+          ) : null}
+          {tokens.length > 0 ? (
+            <Text className={alerted > 0 ? 'text-lg font-bold text-danger' : 'text-lg font-bold text-success'}>
+              {alerted > 0
+                ? `${alerted} of ${tokens.length} ${tokens.length === 1 ? 'token has' : 'tokens have'} an alert firing`
+                : `All ${tokens.length} ${tokens.length === 1 ? 'token is' : 'tokens are'} quiet`}
+            </Text>
+          ) : null}
           {!sample && holdings.data && holdings.data.length === 0 ? (
             <Text className="text-neutral-500">This wallet holds no SPL tokens on mainnet.</Text>
           ) : null}
-          {(checks.data?.tokens ?? []).map((t) => (
+          {tokens.map((t) => (
             <GuardUiTokenCard check={t} key={t.mint} onPress={() => router.push(`/guard/${t.mint}`)} />
           ))}
           {!account && watched ? (
@@ -118,4 +134,8 @@ export function GuardFeatureEntry() {
       )}
     </ShellUiPage>
   )
+}
+
+function firingCount(t: TokenCheck): number {
+  return Object.values(t.signals ?? {}).filter((s) => s.firing).length
 }

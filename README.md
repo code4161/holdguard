@@ -72,7 +72,7 @@ Alerts, scores and track records are Holdguard's own measurements, and the app s
 
 ## Ready for the Solana dApp Store
 
-The release APK is signed with a permanent Holdguard key (CI refuses any other signer), versioned 1.0.1 (versionCode 2),
+The release APK is signed with a permanent Holdguard key (CI refuses any other signer), versioned 1.0.2 (versionCode 3),
 with its own icon, store banner, listing text ([docs/dapp-store/LISTING.md](docs/dapp-store/LISTING.md)) and privacy
 policy ([docs/PRIVACY.md](docs/PRIVACY.md)).
 

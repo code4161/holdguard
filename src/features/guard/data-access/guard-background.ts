@@ -38,7 +38,8 @@ export async function runGuardCheck(): Promise<number> {
           data: { url: `/guard/${t.mint}` },
           title: `${t.symbol ?? 'Token'}: alert`,
         },
-        trigger: null,
+        // A trigger naming the channel posts at once on the high-importance channel; null would use the default one.
+        trigger: Platform.OS === 'android' ? { channelId: CHANNEL } : null,
       })
       sent += 1
     }
@@ -69,6 +70,19 @@ export async function armGuard(owner: string): Promise<boolean> {
   // Android runs it at most every 15 minutes, and only when the system allows.
   await BackgroundTask.registerTaskAsync(GUARD_TASK, { minimumInterval: 15 })
   return perm.granted
+}
+
+// Android can drop a registered task (an update, a force stop, a cleared cache). Called at app start, so an armed
+// wallet is never left without its background check.
+export async function ensureGuardRegistered() {
+  if (!guardStore.getArmedOwner()) return
+  if (!(await TaskManager.isTaskRegisteredAsync(GUARD_TASK))) {
+    await BackgroundTask.registerTaskAsync(GUARD_TASK, { minimumInterval: 15 })
+  }
+}
+
+export async function notificationsAllowed(): Promise<boolean> {
+  return (await Notifications.getPermissionsAsync()).granted
 }
 
 export async function disarmGuard() {
