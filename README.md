@@ -9,7 +9,7 @@ signed in your wallet.
 
 Built for the Long Tail hackathon (Coingecko API x Superteam), Seeker Mobile Apps track.
 
-**Demo video (93 seconds):** https://www.youtube.com/watch?v=7yxZLPUfH4g  
+**Demo video (92 seconds):** https://www.youtube.com/watch?v=10zXD3tUnuU  
 **Install:** [holdguard-seeker-arm64.apk](https://github.com/code4161/holdguard/releases/latest)
 
 <img src="docs/screenshots/01-start.png" width="200" alt="Start"> <img src="docs/screenshots/05-armed.png" width="200" alt="Alerts armed after signing"> <img src="docs/screenshots/06-sample-list.png" width="200" alt="Live sample with alerts firing"> <img src="docs/screenshots/07-alert-detail.png" width="200" alt="An alert's held-out record">
