@@ -18,12 +18,23 @@ appId: io.github.code4161.holdguard
     timeout: 30000
 - takeScreenshot: e2e/out/03-connected
 - tapOn: 'Sign and arm'
+# With a live session the wallet shows its sign message screen; a fresh one shows Sign In With Solana.
 - extendedWaitUntil:
-    visible: 'Sign In'
+    visible: 'Fake Wallet app|Sign In With Solana'
     timeout: 30000
-- takeScreenshot: e2e/out/04-wallet-sign-in
-- tapOn:
-    id: 'btn_sign_in'
+- takeScreenshot: e2e/out/04-wallet-sign
+- runFlow:
+    when:
+      visible:
+        id: 'btn_sign_in'
+    commands:
+      - tapOn:
+          id: 'btn_sign_in'
+- runFlow:
+    when:
+      visible: 'SIGN MESSAGE.*'
+    commands:
+      - tapOn: 'AUTHORIZE'
 - runFlow:
     when:
       visible: 'Allow'
