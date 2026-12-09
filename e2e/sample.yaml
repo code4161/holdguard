@@ -31,11 +31,40 @@ appId: io.github.code4161.holdguard
     visible: '.*below its peak.*'
     timeout: 90000
 - takeScreenshot: out/06-sample-list
+# Slow scrolls so the recording shows the list for as long as the narration describes it.
+- swipe:
+    start: 50%, 75%
+    end: 50%, 40%
+    duration: 3000
+- swipe:
+    start: 50%, 75%
+    end: 50%, 40%
+    duration: 3000
+- swipe:
+    start: 50%, 35%
+    end: 50%, 80%
+    duration: 3000
+- swipe:
+    start: 50%, 35%
+    end: 50%, 80%
+    duration: 3000
 - tapOn: '.*below its peak.*'
 - extendedWaitUntil:
     visible: '.*Solana tokens that collapsed.*'
     timeout: 60000
 - takeScreenshot: out/07-alert-detail
+- swipe:
+    start: 50%, 75%
+    end: 50%, 50%
+    duration: 4000
+- swipe:
+    start: 50%, 75%
+    end: 50%, 50%
+    duration: 4000
+- swipe:
+    start: 50%, 75%
+    end: 50%, 50%
+    duration: 4000
 - scrollUntilVisible:
     element: 'Powered by Coingecko API'
 - takeScreenshot: out/08-alert-records
