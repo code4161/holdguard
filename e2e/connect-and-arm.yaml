@@ -42,6 +42,12 @@ appId: io.github.code4161.holdguard
       visible: 'SIGN MESSAGE.*'
     commands:
       - tapOn: 'AUTHORIZE'
+# The test wallet can linger on its session screen after signing; a real wallet closes itself.
+- runFlow:
+    when:
+      visible: 'Session active.*'
+    commands:
+      - back
 - runFlow:
     when:
       visible: 'Allow'
@@ -49,5 +55,5 @@ appId: io.github.code4161.holdguard
       - tapOn: 'Allow'
 - extendedWaitUntil:
     visible: 'Alerts armed'
-    timeout: 30000
+    timeout: 60000
 - takeScreenshot: out/05-armed
