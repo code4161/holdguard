@@ -19,7 +19,8 @@ jobs:
     timeout-minutes: 90
     strategy:
       matrix:
-        abi: [x86_64, arm64-v8a]
+        # Pushes build the emulator APK only; the Seeker (arm64) APK builds on a manual run, to save Actions minutes.
+        abi: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["x86_64","arm64-v8a"]' || '["x86_64"]') }}
     env:
       EXPO_PUBLIC_PROXY_URL: ${{ vars.PROXY_URL }}
     steps:
