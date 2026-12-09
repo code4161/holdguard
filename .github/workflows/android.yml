@@ -7,6 +7,7 @@ on:
       - 'study/**'
       - 'server/**'
       - 'e2e/**'
+      - 'docs/**'
       - '**.md'
   workflow_dispatch:
 
