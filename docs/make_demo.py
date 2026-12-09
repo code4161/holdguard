@@ -64,6 +64,13 @@ def segments():
 def main():
     shots, out = Path(sys.argv[1]), Path(sys.argv[2])
     raw = shots / "demo-raw.mp4"
+    parts_in = [shots / "demo-connect-and-arm.mp4", shots / "demo-sample.mp4"]
+    if all(p.exists() for p in parts_in):
+        # One recording per flow (screenrecord stops at 180 seconds); join them in flow order.
+        lst_in = Path(tempfile.mkdtemp()) / "in.txt"
+        lst_in.write_text("".join(f"file '{p}'\n" for p in parts_in))
+        raw = lst_in.parent / "raw.mp4"
+        run("ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst_in), "-c", "copy", str(raw))
     starts, total = anchors(raw, shots)
     segs = segments()
     assert len(segs) == len(ANCHORS), "one narration line per anchor"
