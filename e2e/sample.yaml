@@ -9,9 +9,18 @@ appId: io.github.code4161.holdguard
     commands:
       - tapOn: 'Wait'
       - launchApp
-- extendedWaitUntil:
-    visible: 'Guard what you hold'
-    timeout: 60000
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            visible: ".*isn't responding"
+          commands:
+            - tapOn: 'Wait'
+      - launchApp
+      - extendedWaitUntil:
+          visible: 'Guard what you hold'
+          timeout: 45000
 - scrollUntilVisible:
     element: 'Try with live sample tokens'
 - tapOn: 'Try with live sample tokens'

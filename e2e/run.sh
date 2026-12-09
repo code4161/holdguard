@@ -4,6 +4,8 @@ set -u
 mkdir -p e2e/out
 npx -y solana-mobile@latest device install fakewallet
 adb install -r apk/android/app/build/outputs/apk/release/app-release.apk
+# A slow software-rendered emulator raises system not-responding dialogs over the app; hide them in CI.
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 collect() {
   # Maestro's screenshot location differs between versions; gather the flow's numbered shots wherever they landed.
