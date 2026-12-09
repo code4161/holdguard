@@ -66,8 +66,8 @@ export function GuardFeatureDetail({ mint }: { mint: string }) {
           {Object.entries(t.signals ?? {}).map(([name, s]) => (
             <Card className="w-full p-4" key={name}>
               <Card.Body className="gap-2">
-                <View className="flex-row items-center justify-between">
-                  <Card.Title className="text-base font-bold">{s.label ?? name}</Card.Title>
+                <View className="flex-row items-center justify-between gap-2">
+                  <Card.Title className="flex-1 text-base font-bold">{s.label ?? name}</Card.Title>
                   <Chip color={s.firing ? 'danger' : 'success'} size="sm" variant="soft">
                     {s.firing ? 'Firing now' : 'Quiet'}
                   </Chip>
