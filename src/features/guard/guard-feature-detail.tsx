@@ -14,7 +14,7 @@ function pct(n: number) {
   return `${Math.round(n * 100)}%`
 }
 
-function RecordLine({ s }: { s: SignalState }) {
+function RecordLine({ name, s }: { name: string; s: SignalState }) {
   const r = s.record
   if (!r) return <Text className="text-sm text-neutral-500">No measured record.</Text>
   return (
@@ -30,9 +30,11 @@ function RecordLine({ s }: { s: SignalState }) {
           : ''}
       </Text>
       <Text className="text-xs text-neutral-500">
-        {r.passes
-          ? 'Beat a plain price alert on held-out tokens.'
-          : 'Did not beat a plain price alert on held-out tokens; shown so you can judge it.'}
+        {name === 'baseline'
+          ? 'This is the plain price alert every other alert is measured against.'
+          : r.passes
+            ? 'Beat the plain price alert on held-out tokens.'
+            : 'Did not beat the plain price alert on held-out tokens; shown so you can judge it.'}
       </Text>
     </View>
   )
@@ -53,8 +55,9 @@ export function GuardFeatureDetail({ mint }: { mint: string }) {
               <Text className="font-mono text-xs text-neutral-500">{mint}</Text>
               {t.pool ? (
                 <Text className="text-sm text-neutral-600 dark:text-neutral-300">
-                  Main pool {t.pool.name}: liquidity ${Number(t.pool.reserve_usd ?? 0).toLocaleString()}, 24h volume $
-                  {Number(t.pool.volume_24h_usd ?? 0).toLocaleString()}
+                  Main pool {t.pool.name}: liquidity $
+                  {Number(t.pool.reserve_usd ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}, 24h volume
+                  ${Number(t.pool.volume_24h_usd ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}
                 </Text>
               ) : null}
             </Card.Body>
@@ -69,7 +72,7 @@ export function GuardFeatureDetail({ mint }: { mint: string }) {
                     {s.firing ? 'Firing now' : 'Quiet'}
                   </Chip>
                 </View>
-                <RecordLine s={s} />
+                <RecordLine name={name} s={s} />
               </Card.Body>
             </Card>
           ))}
