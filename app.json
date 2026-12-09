@@ -2,14 +2,15 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1E3A8A",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "package": "io.github.code4161.holdguard",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 2
     },
     "experiments": {
       "reactCompiler": true,
@@ -35,9 +36,9 @@
         {
           "android": {
             "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
+            "imageWidth": 96
           },
-          "backgroundColor": "#208AEF"
+          "backgroundColor": "#0B1220"
         }
       ],
       "expo-status-bar",
@@ -52,7 +53,8 @@
             "enableShrinkResourcesInReleaseBuilds": false
           }
         }
-      ]
+      ],
+      "./plugins/with-release-signing.js"
     ],
     "scheme": "holdguard",
     "slug": "holdguard",
@@ -60,6 +62,7 @@
     "web": {
       "favicon": "./assets/images/favicon.png",
       "output": "static"
-    }
+    },
+    "version": "1.0.1"
   }
 }

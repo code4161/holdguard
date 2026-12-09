@@ -128,11 +128,13 @@ def check_token(mint):
     return out
 
 
-ANCHORS = ["DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"]  # BONK, WIF
+# SKR (Seeker, mint read from Coingecko /coins/seeker platforms 2026-12-09), BONK, WIF.
+ANCHORS = ["SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3", "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+           "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"]
 
 
 def sample_mints():
-    """Live sample for a wallet with no tokens: Solana's trending pools now, plus two established tokens."""
+    """Live sample for a wallet with no tokens: Solana's trending pools now, plus SKR and two established tokens."""
     pools = upstream("/onchain/networks/solana/trending_pools", page=1).get("data") or []
     out = []
     for p in pools:
@@ -177,7 +179,7 @@ class Handler(BaseHTTPRequestHandler):
                 mints = cached(("sample",), sample_mints)
             except (urllib.error.URLError, TimeoutError, RuntimeError, KeyError) as e:
                 return self.send(502, {"error": str(e)[:120]})
-            return self.send(200, {"mints": mints, "source": "Coingecko trending pools on Solana, plus BONK and WIF",
+            return self.send(200, {"mints": mints, "source": "Coingecko trending pools on Solana, plus SKR, BONK and WIF",
                                    "attribution": ATTRIBUTION})
         if u.path == "/v1/records":
             return self.send(200, {"records": records(), "attribution": ATTRIBUTION})

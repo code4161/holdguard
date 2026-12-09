@@ -38,14 +38,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - run: npx tsc --noEmit
+      - name: Permanent release key (dApp Store identity)
+        env:
+          KS: ${{ secrets.HOLDGUARD_KEYSTORE_B64 }}
+        run: |
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/holdguard-release.p12"
+          echo "HOLDGUARD_KEYSTORE_PATH=$RUNNER_TEMP/holdguard-release.p12" >> "$GITHUB_ENV"
       - run: npx expo prebuild -p android --clean
       - name: Release APK (x86_64 for the emulator test, arm64-v8a for Seeker)
+        env:
+          HOLDGUARD_KEYSTORE_PASSWORD: ${{ secrets.HOLDGUARD_KEYSTORE_PASSWORD }}
         run: cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=${{ matrix.abi }} --no-daemon
       - name: Signature
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
           SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
           "$SIGNER" verify --print-certs "$APK" | tee signer.txt
+          # Every release must carry the permanent key: the dApp Store refuses an update signed with another.
+          grep -q "certificate DN: CN=Holdguard" signer.txt || { echo "release APK is not signed with the Holdguard key"; exit 1; }
           ls -l "$APK"
       - uses: actions/upload-artifact@v4
         with:

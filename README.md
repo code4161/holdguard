@@ -44,7 +44,7 @@ read; it is dated and explained in the design file.
 - **Arm alerts.** Sign once with your wallet; Android then runs the check in the background about every 15 minutes and
   sends a notification when an alert turns on. Tapping the notification opens that token's alert screen.
 - **Watch mode and live sample.** Paste any wallet address, or try the live sample (tokens trending on Solana now, from
-  Coingecko, plus BONK and WIF) when your test wallet holds nothing.
+  Coingecko, plus SKR, BONK and WIF) when your test wallet holds nothing.
 
 ## How Coingecko API is used
 

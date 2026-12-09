@@ -107,7 +107,8 @@ class Proxy(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(body["mints"][0], MINT)
         self.assertIn("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", body["mints"])
-        self.assertEqual(len(body["mints"]), 3)
+        self.assertEqual(len(body["mints"]), 4)
+        self.assertIn("SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3", body["mints"])
 
     def test_rejects_anything_but_base58_mints(self):
         self.assertEqual(self.get("/v1/check?mints=../../etc")[0], 400)
