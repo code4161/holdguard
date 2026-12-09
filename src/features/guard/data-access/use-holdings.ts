@@ -1,4 +1,4 @@
-import { address, type Address } from '@solana/kit'
+import { address, isSolanaError, SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR, type Address } from '@solana/kit'
 import { useQuery } from '@tanstack/react-query'
 
 import { mainnetRpc } from '@/features/wallet/data-access/mainnet-rpc'
@@ -32,11 +32,22 @@ export async function getHoldings(owner: Address): Promise<Holding[]> {
   return out
 }
 
+// The public RPC answers 429 when it is busy. Asking again within seconds only extends the refusal, so a 429 waits
+// 30 seconds between tries and gives up after two; other failures keep the default short retries.
+export function isRateLimited(error: unknown): boolean {
+  return (
+    isSolanaError(error, SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR) &&
+    (error.context as { statusCode?: number }).statusCode === 429
+  )
+}
+
 export function useHoldings(owner: Address | null) {
   return useQuery({
     enabled: !!owner,
     queryFn: () => getHoldings(owner as Address),
     queryKey: ['holdings', owner],
+    retry: (failures, error) => failures < (isRateLimited(error) ? 2 : 3),
+    retryDelay: (attempt, error) => (isRateLimited(error) ? 30_000 : Math.min(1000 * 2 ** attempt, 30_000)),
     staleTime: 60 * 1000,
   })
 }

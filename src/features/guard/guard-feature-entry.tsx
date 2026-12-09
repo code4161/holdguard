@@ -13,7 +13,7 @@ import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-bu
 
 import { fetchSample } from './data-access/guard-proxy'
 import { useGuardChecks } from './data-access/use-guard-checks'
-import { useHoldings } from './data-access/use-holdings'
+import { isRateLimited, useHoldings } from './data-access/use-holdings'
 import { GuardUiArm } from './ui/guard-ui-arm'
 import { GuardUiAttribution } from './ui/guard-ui-attribution'
 import { GuardUiTokenCard } from './ui/guard-ui-token-card'
@@ -89,7 +89,18 @@ export function GuardFeatureEntry() {
             <GuardUiArm />
           )}
           {holdings.isLoading || checks.isLoading ? <ActivityIndicator /> : null}
-          {holdings.isError ? <Text className="text-neutral-500">Could not read holdings from Solana.</Text> : null}
+          {holdings.isError ? (
+            <View className="gap-2">
+              <Text className="text-neutral-500">
+                {isRateLimited(holdings.error)
+                  ? "Solana's public server is busy right now. Try again in a minute."
+                  : 'Could not read holdings from Solana.'}
+              </Text>
+              <Button onPress={() => holdings.refetch()} variant="ghost">
+                <Button.Label>Try again</Button.Label>
+              </Button>
+            </View>
+          ) : null}
           {checks.isError ? <Text className="text-neutral-500">Checks unavailable: {String(checks.error)}</Text> : null}
           {!sample && holdings.data && holdings.data.length === 0 ? (
             <Text className="text-neutral-500">This wallet holds no SPL tokens on mainnet.</Text>
