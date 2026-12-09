@@ -6,6 +6,7 @@ on:
     paths-ignore:
       - 'study/**'
       - 'server/**'
+      - 'e2e/**'
       - '**.md'
   workflow_dispatch:
 
