@@ -11,6 +11,7 @@ import { ActivityIndicator, Text, View } from 'react-native'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
+import { fetchSample } from './data-access/guard-proxy'
 import { useGuardChecks } from './data-access/use-guard-checks'
 import { useHoldings } from './data-access/use-holdings'
 import { GuardUiArm } from './ui/guard-ui-arm'
@@ -21,9 +22,12 @@ export function GuardFeatureEntry() {
   const { account, connect } = useMobileWallet()
   const [watchText, setWatchText] = useState('')
   const [watched, setWatched] = useState<Address | null>(null)
+  const [sample, setSample] = useState<{ mints: string[]; source: string } | null>(null)
+  const [sampleError, setSampleError] = useState<string | null>(null)
   const owner: Address | null = account?.address ?? watched
-  const holdings = useHoldings(owner)
-  const mints = (holdings.data ?? []).map((h) => h.mint)
+  const holdings = useHoldings(sample ? null : owner)
+  const mints = sample ? sample.mints : (holdings.data ?? []).map((h) => h.mint)
+  const showList = !!owner || !!sample
   const checks = useGuardChecks(mints)
   const router = useRouter()
   const tapped = Notifications.useLastNotificationResponse()
@@ -34,7 +38,7 @@ export function GuardFeatureEntry() {
 
   return (
     <ShellUiPage>
-      {!owner ? (
+      {!showList ? (
         <Card className="w-full gap-3 p-4">
           <Card.Body className="gap-3">
             <Card.Title className="text-xl font-bold">Guard what you hold</Card.Title>
@@ -54,15 +58,40 @@ export function GuardFeatureEntry() {
             >
               <Button.Label>Watch address</Button.Label>
             </Button>
+            <Text className="text-sm text-neutral-500">No tokens to hand? See it work on live data:</Text>
+            <Button
+              onPress={() => {
+                setSampleError(null)
+                fetchSample()
+                  .then(setSample)
+                  .catch((e: unknown) => setSampleError(String(e)))
+              }}
+              variant="secondary"
+            >
+              <Button.Label>Try with live sample tokens</Button.Label>
+            </Button>
+            {sampleError ? <Text className="text-sm text-neutral-500">Sample unavailable: {sampleError}</Text> : null}
           </Card.Body>
         </Card>
       ) : (
         <View className="gap-4">
-          <GuardUiArm />
+          {sample ? (
+            <Card className="w-full p-4">
+              <Card.Body className="gap-2">
+                <Card.Title className="text-base font-bold">Live sample</Card.Title>
+                <Text className="text-sm text-neutral-600 dark:text-neutral-300">{sample.source}.</Text>
+                <Button onPress={() => setSample(null)} variant="ghost">
+                  <Button.Label>Leave sample</Button.Label>
+                </Button>
+              </Card.Body>
+            </Card>
+          ) : (
+            <GuardUiArm />
+          )}
           {holdings.isLoading || checks.isLoading ? <ActivityIndicator /> : null}
           {holdings.isError ? <Text className="text-neutral-500">Could not read holdings from Solana.</Text> : null}
           {checks.isError ? <Text className="text-neutral-500">Checks unavailable: {String(checks.error)}</Text> : null}
-          {holdings.data && holdings.data.length === 0 ? (
+          {!sample && holdings.data && holdings.data.length === 0 ? (
             <Text className="text-neutral-500">This wallet holds no SPL tokens on mainnet.</Text>
           ) : null}
           {(checks.data?.tokens ?? []).map((t) => (

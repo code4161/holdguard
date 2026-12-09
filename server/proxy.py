@@ -34,7 +34,19 @@ ATTRIBUTION = {"text": "Powered by Coingecko API", "url": "https://www.coingecko
 _lock = threading.Lock()
 _cache: dict = {}
 _hits: dict = {}
-_usage = {"month": time.strftime("%Y-%m"), "calls": 0}
+# The monthly count survives restarts, or a redeploy would reset the ceiling to zero.
+USAGE_FILE = Path(os.environ.get("USAGE_FILE", "")) if os.environ.get("USAGE_FILE") else None
+
+
+def _load_usage():
+    try:
+        u = json.loads(USAGE_FILE.read_text()) if USAGE_FILE else {}
+    except (OSError, ValueError):
+        u = {}
+    return u if u.get("month") == time.strftime("%Y-%m") else {"month": time.strftime("%Y-%m"), "calls": 0}
+
+
+_usage = _load_usage()
 RECORDS = ROOT / "study" / "records.json"
 
 
@@ -46,6 +58,8 @@ def upstream(path, **params):
         if _usage["calls"] >= MONTHLY_CEILING:
             raise RuntimeError("monthly call ceiling reached")
         _usage["calls"] += 1
+        if USAGE_FILE:
+            USAGE_FILE.write_text(json.dumps(_usage))
     url = BASE + path + ("?" + urllib.parse.urlencode(params) if params else "")
     req = urllib.request.Request(url, headers={"x-cg-pro-api-key": KEY, "accept": "application/json"})
     with urllib.request.urlopen(req, timeout=20) as r:
@@ -114,6 +128,23 @@ def check_token(mint):
     return out
 
 
+ANCHORS = ["DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"]  # BONK, WIF
+
+
+def sample_mints():
+    """Live sample for a wallet with no tokens: Solana's trending pools now, plus two established tokens."""
+    pools = upstream("/onchain/networks/solana/trending_pools", page=1).get("data") or []
+    out = []
+    for p in pools:
+        tid = (((p.get("relationships") or {}).get("base_token") or {}).get("data") or {}).get("id", "")
+        mint = tid.split("_", 1)[1] if tid.startswith("solana_") else ""
+        if MINT.match(mint) and mint not in out:
+            out.append(mint)
+        if len(out) == 8:
+            break
+    return out + [m for m in ANCHORS if m not in out]
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "holdguard"
 
@@ -141,6 +172,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, {"ok": True, "calls_this_month": _usage["calls"], "ceiling": MONTHLY_CEILING})
         if self.limited():
             return self.send(429, {"error": "slow down"})
+        if u.path == "/v1/sample":
+            try:
+                mints = cached(("sample",), sample_mints)
+            except (urllib.error.URLError, TimeoutError, RuntimeError, KeyError) as e:
+                return self.send(502, {"error": str(e)[:120]})
+            return self.send(200, {"mints": mints, "source": "Coingecko trending pools on Solana, plus BONK and WIF",
+                                   "attribution": ATTRIBUTION})
         if u.path == "/v1/records":
             return self.send(200, {"records": records(), "attribution": ATTRIBUTION})
         if u.path == "/v1/check":

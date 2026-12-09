@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -30,6 +31,10 @@ def fake_upstream(path, **params):
                                          "reserve_in_usd": "100", "volume_usd": {"h24": "50"}}},
                          {"attributes": {"address": "PoolB", "name": "TST / USDC", "base_token_price_usd": "0.5",
                                          "reserve_in_usd": "900", "volume_usd": {"h24": "70"}}}]}
+    if path.endswith("/trending_pools"):
+        return {"data": [{"relationships": {"base_token": {"data": {"id": "solana_" + MINT}}}},
+                         {"relationships": {"base_token": {"data": {"id": "solana_../../etc"}}}},
+                         {"relationships": {"base_token": {"data": {"id": "eth_0xabc"}}}}]}
     if "/ohlcv/" in path:
         assert "PoolB" in path, "the proxy must read the deepest pool"
         # A pump to 10 then a slide to 1: newest first, as Coingecko returns them.
@@ -97,6 +102,13 @@ class Proxy(unittest.TestCase):
         self.assertFalse(s1["firing"])
         self.assertEqual(s1["fired_minutes_ago"], 40 * 15)
 
+    def test_sample_is_trending_mints_plus_anchors_and_drops_bad_ids(self):
+        code, body = self.get("/v1/sample")
+        self.assertEqual(code, 200)
+        self.assertEqual(body["mints"][0], MINT)
+        self.assertIn("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", body["mints"])
+        self.assertEqual(len(body["mints"]), 3)
+
     def test_rejects_anything_but_base58_mints(self):
         self.assertEqual(self.get("/v1/check?mints=../../etc")[0], 400)
         self.assertEqual(self.get("/v1/check?mints=")[0], 400)
@@ -119,6 +131,22 @@ class Proxy(unittest.TestCase):
             P.upstream = real
         self.assertEqual(code, 200)
         self.assertIn("ceiling", body["tokens"][0]["error"])
+
+    def test_usage_count_survives_a_restart(self):
+        def offline(*a, **k):
+            raise urllib.error.URLError("tests never reach the network")
+        real_open = P.urllib.request.urlopen
+        with tempfile.TemporaryDirectory() as d:
+            P.USAGE_FILE = Path(d) / "usage.json"
+            P.urllib.request.urlopen = offline
+            try:
+                P._usage.update(month=time.strftime("%Y-%m"), calls=41)
+                with self.assertRaises(urllib.error.URLError):
+                    REAL_UPSTREAM("/onchain/anything")
+                self.assertEqual(P._load_usage()["calls"], 42)
+            finally:
+                P.urllib.request.urlopen = real_open
+                P.USAGE_FILE = None
 
     def test_health_never_reveals_the_key(self):
         code, body = self.get("/v1/health")

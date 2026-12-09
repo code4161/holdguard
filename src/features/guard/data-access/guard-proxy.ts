@@ -64,3 +64,14 @@ export async function fetchChecks(mints: string[]): Promise<CheckResponse> {
   }
   return (await res.json()) as CheckResponse
 }
+
+export async function fetchSample(): Promise<{ mints: string[]; source: string }> {
+  if (!PROXY_URL) {
+    throw new Error('Proxy URL is not configured')
+  }
+  const res = await fetch(`${PROXY_URL}/v1/sample`)
+  if (!res.ok) {
+    throw new Error(`Proxy answered ${res.status}`)
+  }
+  return (await res.json()) as { mints: string[]; source: string }
+}

@@ -1,0 +1,32 @@
+# Live data without a funded wallet: the sample of tokens trending on Solana now.
+appId: io.github.code4161.holdguard
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: 'Wait'
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Guard what you hold'
+    timeout: 60000
+- scrollUntilVisible:
+    element: 'Try with live sample tokens'
+- tapOn: 'Try with live sample tokens'
+- extendedWaitUntil:
+    visible: 'Live sample'
+    timeout: 30000
+- extendedWaitUntil:
+    visible: '.*below its peak.*'
+    timeout: 90000
+- takeScreenshot: out/06-sample-list
+- tapOn: '.*below its peak.*'
+- extendedWaitUntil:
+    visible: '.*Solana tokens that collapsed.*'
+    timeout: 60000
+- takeScreenshot: out/07-alert-detail
+- scrollUntilVisible:
+    element: 'Powered by Coingecko API'
+- takeScreenshot: out/08-alert-records
