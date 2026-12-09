@@ -3,6 +3,13 @@ appId: io.github.code4161.holdguard
 ---
 - launchApp:
     clearState: true
+# A slow CI emulator sometimes shows a system "isn't responding" dialog over the app.
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: 'Wait'
+      - launchApp
 - extendedWaitUntil:
     visible: 'Guard what you hold'
     timeout: 60000
