@@ -23,13 +23,14 @@ def svg(size, scale, fill, check, check_width=9):
             f'stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
-def render(out, size, body, background):
+def render(out, size, body, background, height=None):
+    height = height or size
     page = Path(tempfile.mkdtemp()) / "icon.html"
-    page.write_text(f'<html><body style="margin:0;width:{size}px;height:{size}px;{background}">{body}</body></html>')
+    page.write_text(f'<html><body style="margin:0;width:{size}px;height:{height}px;{background}">{body}</body></html>')
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--default-background-color=00000000",
-                    f"--screenshot={out}", f"--window-size={size},{size}", page.as_uri()],
+                    f"--screenshot={out}", f"--window-size={size},{height}", page.as_uri()],
                    check=True, capture_output=True)
-    print(out.relative_to(ROOT), size)
+    print(out.relative_to(ROOT), size, height)
 
 
 def main():
@@ -42,6 +43,12 @@ def main():
     render(img / "android-icon-foreground.png", 512, svg(512, 0.42, "#ffffff", "#1E40AF"), "background:transparent")
     render(img / "android-icon-monochrome.png", 432, svg(432, 0.42, "#ffffff", "#000000"), "background:transparent")
     render(img / "splash-icon.png", 228, svg(228, 0.9, "#ffffff", "#1E40AF"), "background:transparent")
+    banner = ('<div style="position:absolute;left:90px;top:150px">' + svg(300, 0.9, "#ffffff", "#1E40AF") + '</div>'
+              '<div style="position:absolute;left:440px;top:185px;font-family:-apple-system,Helvetica;color:#fff">'
+              '<div style="font-size:92px;font-weight:700">Holdguard</div>'
+              '<div style="font-size:36px;color:#d8e1f0;margin-top:18px;width:680px;line-height:1.3">Collapse alerts for '
+              'the Solana tokens you hold, each with its measured track record.</div></div>')
+    render(brand / "dapp-store-banner-1200x600.png", 1200, banner, FIELD + ";position:relative", height=600)
 
 
 if __name__ == "__main__":

@@ -70,6 +70,12 @@ Alerts, scores and track records are Holdguard's own measurements, and the app s
 - Seeker: the connected wallet's .skr domain and the Seeker Genesis Token badge (from the template), background checks
   and notifications that only make sense on a phone in your pocket.
 
+## Ready for the Solana dApp Store
+
+The release APK is signed with a permanent Holdguard key (CI refuses any other signer), versioned 1.0.1 (versionCode 2),
+with its own icon, store banner, listing text ([docs/dapp-store/LISTING.md](docs/dapp-store/LISTING.md)) and privacy
+policy ([docs/PRIVACY.md](docs/PRIVACY.md)).
+
 ## What is new since 1 December
 
 The first commit is the untouched template. Everything after it is new: the Guard tab, alerts and their records, the
