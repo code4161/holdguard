@@ -13,7 +13,7 @@ is the Solana Mobile test wallet.
 about every fifteen minutes, and a notification opens the token's alert screen.
 
 **Live sample.** This test wallet holds nothing, so here is the live sample: the tokens trending on Solana right now,
-from Coingecko, plus SKR, BONK and WIF. Each card shows the drop from the ten day peak and the alerts firing now. Mint and
+from Coingecko, plus SKR, BONK and WIF. The list opens with how many have an alert firing, those first. Each card shows the drop from the ten day peak and the alerts firing now. Mint and
 freeze authority are live checks, labelled as not measured, because there is no history to test them on.
 
 **Alert screen.** Every alert shows how it did on Solana tokens that really collapsed. We collected 2,998 pools from
